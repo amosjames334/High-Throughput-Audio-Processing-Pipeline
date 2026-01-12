@@ -1,0 +1,72 @@
+import time
+import os
+from common.queue import pop_job
+from common.database import get_collection
+from worker.ml_handler import MLHandler
+
+if __name__ == "__main__":
+    print("Worker service started...")
+    
+    # Initialize Models (Warm-up)
+    ml_handler = MLHandler()
+    
+    jobs_col = get_collection("audio_pipeline", "jobs")
+    print("Waiting for jobs...")
+    
+    BATCH_SIZE = 4
+    BATCH_TIMEOUT = 5 # seconds
+    
+    while True:
+        batch = []
+        start_time = time.time()
+        
+        # Collect Batch
+        while len(batch) < BATCH_SIZE:
+            # Check timeout
+            if batch and (time.time() - start_time > BATCH_TIMEOUT):
+                break
+                
+            queue_item = pop_job("audio_queue")
+            if queue_item:
+                _, job_id = queue_item
+                print(f"Adding job to batch: {job_id}")
+                
+                # Update status to processing
+                jobs_col.update_one({"job_id": job_id}, {"$set": {"status": "processing"}})
+                
+                # Get job details
+                job = jobs_col.find_one({"job_id": job_id})
+                if job:
+                    batch.append(job)
+                else:
+                    print(f"Job {job_id} details not found.")
+            else:
+                # If queue empty and we have items, break to process
+                if batch:
+                    break
+                # If queue empty and no items, wait a bit
+                time.sleep(0.5)
+
+        # Process Batch
+        if batch:
+            print(f"Processing batch of {len(batch)} items...")
+            file_paths = [j["file_path"] for j in batch]
+            
+            # Run inference
+            results = ml_handler.process_batch(file_paths)
+            
+            # Update DB with results
+            for job, result in zip(batch, results):
+                job_id = job["job_id"]
+                if result.get("error"):
+                    print(f"Job {job_id} failed: {result['error']}")
+                    jobs_col.update_one(
+                        {"job_id": job_id},
+                        {"$set": {"status": "failed", "error": result["error"]}}
+                    )
+                else:
+                    print(f"Job {job_id} completed.")
+                    jobs_col.update_one(
+                        {"job_id": job_id},
+                        {"$set": {"status": "completed", "result": result}}
+                    )

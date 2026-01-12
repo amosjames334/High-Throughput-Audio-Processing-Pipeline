@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Environment Variables
+.env
+infra/.env
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# Project Data
+shared_data/
+uploads/
+results/
+test/
+
+# Docker
+.docker/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+redis
+pymongo
+google-cloud-storage
+openai-whisper
+transformers==4.35.2
+accelerate
+celery
+python-multipart
+requests
