@@ -17,7 +17,7 @@ Standard web architectures often struggle with Machine Learning tasks due to:
 This project solves these issues by implementing an **Event-Driven Architecture** that treats ML inference as a background task:
 
 * **Asynchronous Task Queuing:** Using **FastAPI** and **Redis**, the system acknowledges the user's upload immediately with a `job_id`. This decouples "ingestion" from "processing," ensuring the API is always available.
-* **Persistent Model Warm-up:** The worker service loads the **Whisper** and **RoBERTa** models into memory once upon startup (Singleton pattern). This eliminates cold-start latency for all subsequent requests.
+* **Persistent Model Warm-up:** The worker service loads the **Whisper** and **distilbert-base-uncased-finetuned-sst-2-english** models into memory once upon startup (Singleton pattern). This eliminates cold-start latency for all subsequent requests.
 * **Horizontal Scalability:** The worker service is fully containerized. In production, this allows for auto-scaling—spinning up more workers during peak traffic to handle the message queue faster.
 * **Reliable Data Flow:** **MongoDB** tracks the state of every job (Queued, Processing, Completed, Failed). If a worker fails, the job can be retried without losing data, ensuring high system availability.
 
