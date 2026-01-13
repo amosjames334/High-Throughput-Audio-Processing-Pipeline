@@ -57,6 +57,11 @@ Start the cluster:
 Bash
 
 docker-compose up --build
+
+&
+
+npm run dev
+
 🧪 API Usage
 1. Submit Processing Job
 Bash

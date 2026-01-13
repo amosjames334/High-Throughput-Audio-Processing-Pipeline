@@ -2,11 +2,21 @@ import os
 import uuid
 import shutil
 from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from typing import List, Optional
 from common.queue import push_job
 from common.database import get_collection
 
 app = FastAPI(title="Audio Processing Pipeline")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # For development convenience
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 UPLOAD_DIR = "/app/shared_data" # Volume mapping
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -55,3 +65,10 @@ async def get_result(job_id: str):
     if job["status"] != "completed":
         raise HTTPException(status_code=400, detail="Job not completed yet")
     return job
+
+@app.get("/jobs")
+async def list_jobs(limit: int = 20):
+    jobs_col = get_collection("audio_pipeline", "jobs")
+    # Sort by _id descending (newest first) since _id contains timestamp info in MongoDB
+    cursor = jobs_col.find({}, {"_id": 0}).sort("_id", -1).limit(limit)
+    return list(cursor)
