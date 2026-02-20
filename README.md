@@ -29,7 +29,7 @@ This project solves these issues by implementing an **Event-Driven Architecture*
 - **Data Persistence**: MongoDB & Google Cloud Storage (GCS) / S3
 
 ## Frontend view
-
+![Image Alt](https://github.com/amosjames334/High-Throughput-Audio-Processing-Pipeline/blob/main/share/IMAGE1.png)
 
 ## 🏗️ Architecture & Engineering Decisions
 - **Asynchronous Decoupling**: Utilizes a Redis-backed queue to ensure the API remains responsive while workers process heavy audio files.
