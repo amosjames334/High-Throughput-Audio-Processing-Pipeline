@@ -29,8 +29,12 @@ This project solves these issues by implementing an **Event-Driven Architecture*
 - **Data Persistence**: MongoDB & Google Cloud Storage (GCS) / S3
 
 ## Frontend view
+**Live Session**
 ![Image Alt](https://github.com/amosjames334/High-Throughput-Audio-Processing-Pipeline/blob/main/share/IMAGE1.png)
-
+**Chat History**
+![Image Alt](https://github.com/amosjames334/High-Throughput-Audio-Processing-Pipeline/blob/main/share/Image3.png)
+**Sentiment Analysis Result for chunks**
+![Image Alt](https://github.com/amosjames334/High-Throughput-Audio-Processing-Pipeline/blob/main/share/Image2.png)
 ## 🏗️ Architecture & Engineering Decisions
 - **Asynchronous Decoupling**: Utilizes a Redis-backed queue to ensure the API remains responsive while workers process heavy audio files.
 - **Model Warm-up & Singleton Pattern**: Models are loaded into GPU/CPU memory during the worker's bootstrap phase to eliminate per-request cold-start latency.
