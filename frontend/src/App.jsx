@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import UploadComponent from './components/Upload';
+import Recorder from './components/Recorder';
 import Dashboard from './components/Dashboard';
 
 function App() {
@@ -28,6 +29,7 @@ function App() {
       </header>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '2rem', maxWidth: '800px', margin: '0 auto' }}>
+        <Recorder />
         <UploadComponent onUploadSuccess={handleUploadSuccess} />
         <Dashboard refreshTrigger={refreshTrigger} />
       </div>

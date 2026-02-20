@@ -28,6 +28,9 @@ This project solves these issues by implementing an **Event-Driven Architecture*
 - **Infrastructure**: Docker & Docker Compose
 - **Data Persistence**: MongoDB & Google Cloud Storage (GCS) / S3
 
+## Frontend view
+
+
 ## 🏗️ Architecture & Engineering Decisions
 - **Asynchronous Decoupling**: Utilizes a Redis-backed queue to ensure the API remains responsive while workers process heavy audio files.
 - **Model Warm-up & Singleton Pattern**: Models are loaded into GPU/CPU memory during the worker's bootstrap phase to eliminate per-request cold-start latency.
@@ -56,9 +59,13 @@ Start the cluster:
 
 Bash
 
+cd \infra
+
 docker-compose up --build
 
 &
+
+cd \frontend
 
 npm run dev
 

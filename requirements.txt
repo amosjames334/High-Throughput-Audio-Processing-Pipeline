@@ -3,9 +3,14 @@ uvicorn
 redis
 pymongo
 google-cloud-storage
-openai-whisper
+faster-whisper
+websockets
+silero-vad
+torch
+numpy
 transformers==4.35.2
 accelerate
 celery
 python-multipart
 requests
+aiofiles

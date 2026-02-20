@@ -109,7 +109,7 @@ const JobDetails = ({ job, onClose }) => {
                         </div>
                     </div>
 
-                    {result.error && (
+                    {(job.error || result.error) && (
                         <div style={{
                             padding: '1rem',
                             background: 'rgba(248, 113, 113, 0.1)',
@@ -122,7 +122,7 @@ const JobDetails = ({ job, onClose }) => {
                             <AlertTriangle size={20} color="var(--accent-error)" style={{ marginTop: '2px' }} />
                             <div>
                                 <strong style={{ color: 'var(--accent-error)', display: 'block', marginBottom: '0.25rem' }}>Processing Error</strong>
-                                <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>{result.error}</span>
+                                <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>{job.error || result.error}</span>
                             </div>
                         </div>
                     )}

@@ -1,29 +1,44 @@
 import torch
-import whisper
-from transformers import pipeline
+from faster_whisper import WhisperModel
+from transformers import pipeline, AutoTokenizer
+
+SENTIMENT_MODEL = "distilbert-base-uncased-finetuned-sst-2-english"
+MAX_SENTIMENT_TOKENS = 510  # 512 minus [CLS] and [SEP]
 
 class MLHandler:
     def __init__(self):
-        print("Loading Whisper model...")
+        print("Loading Faster-Whisper model...")
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.whisper_model = whisper.load_model("base", device=device)
+        compute_type = "float16" if device == "cuda" else "int8"
+        self.whisper_model = WhisperModel("base", device=device, compute_type=compute_type)
         
         print("Loading Sentiment Analysis pipeline...")
         self.sentiment_pipeline = pipeline(
             "sentiment-analysis", 
-            model="distilbert-base-uncased-finetuned-sst-2-english", 
+            model=SENTIMENT_MODEL, 
             device=0 if device == "cuda" else -1
         )
+        self.tokenizer = AutoTokenizer.from_pretrained(SENTIMENT_MODEL)
         print("Models loaded successfully.")
 
+    def _truncate_to_token_limit(self, text: str) -> str:
+        tokens = self.tokenizer.encode(text, add_special_tokens=False)
+        if len(tokens) > MAX_SENTIMENT_TOKENS:
+            tokens = tokens[:MAX_SENTIMENT_TOKENS]
+        return self.tokenizer.decode(tokens, skip_special_tokens=True)
+
     def process(self, audio_path: str):
-        # 1. Transcribe
-        result = self.whisper_model.transcribe(audio_path)
-        text = result["text"]
+        segments, info = self.whisper_model.transcribe(audio_path, beam_size=5)
+        text = " ".join([segment.text for segment in segments]).strip()
         
-        # 2. Sentiment
-        # Truncate text if too long for BERT (usually 512 tokens)
-        truncated_text = text[:512]
+        truncated_text = self._truncate_to_token_limit(text)
+        if not truncated_text:
+            return {
+                "transcription": "",
+                "sentiment_label": "NEUTRAL",
+                "sentiment_score": 0.0
+            }
+
         sentiment_result = self.sentiment_pipeline(truncated_text)[0]
         
         return {
@@ -34,17 +49,21 @@ class MLHandler:
 
     def process_batch(self, audio_paths: list[str]):
         results = []
-        # Note: True batching for Whisper requires padding/collating.
-        # For this implementation, we will iterate. 
-        # Ideally, we would use a batch-friendly inference like Faster-Whisper or batched transformers.
         for path in audio_paths:
             try:
-                # 1. Transcribe
-                res = self.whisper_model.transcribe(path)
-                text = res["text"]
+                segments, info = self.whisper_model.transcribe(path, beam_size=5)
+                text = " ".join([segment.text for segment in segments]).strip()
                 
-                # 2. Sentiment
-                truncated_text = text[:512]
+                truncated_text = self._truncate_to_token_limit(text)
+                if not truncated_text:
+                    results.append({
+                        "transcription": "",
+                        "sentiment_label": "NEUTRAL",
+                        "sentiment_score": 0.0,
+                        "error": None
+                    })
+                    continue
+
                 sentiment_result = self.sentiment_pipeline(truncated_text)[0]
                 
                 results.append({
@@ -54,5 +73,7 @@ class MLHandler:
                     "error": None
                 })
             except Exception as e:
+                import traceback
+                traceback.print_exc()
                 results.append({"error": str(e)})
         return results

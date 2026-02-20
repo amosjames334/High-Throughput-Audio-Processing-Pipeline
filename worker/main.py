@@ -1,6 +1,11 @@
 import time
 import os
-from common.queue import pop_job
+import sys
+import json
+
+# Force unbuffered output
+sys.stdout.reconfigure(line_buffering=True)
+from common.queue import pop_job, publish_message
 from common.database import get_collection
 from worker.ml_handler import MLHandler
 
@@ -64,9 +69,15 @@ if __name__ == "__main__":
                         {"job_id": job_id},
                         {"$set": {"status": "failed", "error": result["error"]}}
                     )
+                    # Publish error if client_id exists
+                    if job.get("client_id"):
+                        publish_message(f"result_{job['client_id']}", json.dumps({"error": result["error"], "job_id": job_id}))
                 else:
                     print(f"Job {job_id} completed.")
                     jobs_col.update_one(
                         {"job_id": job_id},
                         {"$set": {"status": "completed", "result": result}}
                     )
+                    if job.get("client_id"):
+                        result_with_id = {**result, "job_id": job_id}
+                        publish_message(f"result_{job['client_id']}", json.dumps(result_with_id))
