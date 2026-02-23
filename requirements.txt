@@ -3,10 +3,10 @@ uvicorn
 redis
 pymongo
 google-cloud-storage
-faster-whisper
 websockets
 silero-vad
 torch
+torchaudio
 numpy
 transformers==4.35.2
 accelerate

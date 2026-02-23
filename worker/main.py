@@ -10,13 +10,14 @@ from common.database import get_collection
 from worker.ml_handler import MLHandler
 
 if __name__ == "__main__":
-    print("Worker service started...")
-    
-    # Initialize Models (Warm-up)
+    print("Worker service started...", flush=True)
+
+    # Initialize Models (Warm-up) - Canary 2.5B load can take 2-5 min
     ml_handler = MLHandler()
-    
+    print("All models ready. Connecting to Redis/Mongo and starting job loop...", flush=True)
+
     jobs_col = get_collection("audio_pipeline", "jobs")
-    print("Waiting for jobs...")
+    print("Waiting for jobs on queue 'audio_queue'...", flush=True)
     
     BATCH_SIZE = 4
     BATCH_TIMEOUT = 5 # seconds

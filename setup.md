@@ -82,3 +82,8 @@ You can use the Swagger UI to upload files and check endpoints interactively.
 ## 5. Troubleshooting
 - **"no configuration file provided"**: You ran `docker-compose up` in the root. Use `docker-compose -f infra/docker-compose.yml up`.
 - **GPU errors**: Ensure NVIDIA Container Toolkit is set up. If not, modify `infra/docker-compose.yml` to remove the `deploy/resources` section for the `worker` service.
+- **Worker / ASR model**: The worker uses **NVIDIA Canary Qwen 2.5B (ASR)** via NeMo and requires **PyTorch 2.6+** and a CUDA GPU for best performance. The worker image is built from `pytorch:2.6.0-cuda11.8-cudnn9-runtime` and installs NeMo from GitHub. First build may take longer while NeMo and the Canary model are downloaded.
+
+- **Jobs stuck at "queued"**: The worker only starts consuming the queue **after** both Canary and sentiment models finish loading. Look for these log lines in order: `Canary ASR model loaded.` → `Models loaded successfully (Canary ASR + Sentiment). Ready for jobs.` → `Waiting for jobs on queue 'audio_queue'...`. Until you see `Waiting for jobs...`, all jobs will stay queued. First-time model load can take **2–5 minutes**; wait for that before expecting jobs to move to "processing".
+
+- **ONNX/DRM GPU warning**: `GPU device discovery failed: ... Failed to open file: "/sys/class/drm/card0/device/vendor"` is a common warning when running in Docker. The main Canary model still uses CUDA; this warning is from a dependency (e.g. ONNX Runtime) and can be ignored. Ensure the container is run with GPU access (e.g. `deploy.resources.reservations.devices` in docker-compose).
